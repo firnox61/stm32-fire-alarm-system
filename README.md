@@ -41,3 +41,19 @@ USART2 üzerinden saniyede bir duman ADC değeri, sıcaklık ADC değeri ve sist
 ## Proje oluşturma
 
 Proje STM32CubeMX ile NUCLEO-F401RE hedeflenerek oluşturulmuştur. Kaynak kodu STM32 HAL kullanır; çevre birimi ayarları `.ioc` dosyasında saklanır.
+
+## Eşik değerleri ve simülasyon senaryosu
+
+ADC 12 bit çözünürlüktedir ve ham ölçüm aralığı 0–4095'tir.
+Örnek duman ve sıcaklık eşikleri ayrı ayrı 2500 ADC sayımıdır.
+50'nin altındaki veya 4045'in üzerindeki sensör değerleri geçersiz kabul edilir.
+Bu değerler örnek eşiklerdir; gerçek sensör kullanıldığında sensörün karakteristiğine göre kalibre edilmelidir.
+
+SIMULATION_MODE etkin olduğunda firmware şu sırayı tekrarlar:
+1. İki normal ölçüm: duman 1200, sıcaklık 1500.
+2. Üç yüksek duman ölçümü: duman 2700, sıcaklık 1500. Üçüncü ardışık ölçümde ALARM oluşur.
+3. Bir geçersiz ölçüm: duman 0, sıcaklık 1500. Sistem FAULT durumuna geçer.
+
+## Derleme ve doğrulama
+
+Proje STM32CubeMX ile üretilmiştir ve STM32CubeIDE for Visual Studio Code ile CMake kullanılarak derlenebilir. Derleme sonucu ELF dosyası oluşturulur. Fiziksel kart bulunmadığından LED, buzzer, buton ve UART davranışı donanım üzerinde doğrulanmamıştır.
